@@ -142,11 +142,16 @@ def parse_slides(body: str) -> List[Dict[str, Any]]:
 
     flush()
 
+    # Keep the first use of each original number, including numbers later in the plan.
+    reserved = {s["slide_number"] for s in slides}
     seen = set()
     for i, s in enumerate(slides, start=1):
-        n = s.get("slide_number")
-        if n in seen or n is None:
+        n = s["slide_number"]
+        if n in seen:
             n = i
+            while n in reserved:
+                n += 1
+            reserved.add(n)
         seen.add(n)
         s["slide_number"] = n
 
